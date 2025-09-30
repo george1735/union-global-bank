@@ -42,3 +42,43 @@ This file tells Git to ignore `node_modules` and `.env` files (so they won’t b
 git add .
 git commit -m "Initialized Union Global Bank project structure"
 git push origin main
+cd frontend
+npx create-react-app
+npm start
+cd ../backend
+npm init -y
+npm install express cors body-parser dotenv pg sequelize bcrypt jsonwebtoken
+// backend/app.js
+const express = require('express');
+const cors = require('cors');
+const app = express();
+require('dotenv').config();
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.send('Backend running!');
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+node app.js
+psql -U postgres
+CREATE DATABASE unionglobalbank;
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  password VARCHAR(200) NOT NULL
+);
+
+CREATE TABLE transactions (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  amount NUMERIC(10,2),
+  type VARCHAR(10), -- deposit, withdrawal, transfer
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+psql -U postgres -d unionglobalbank -f database/schema.sql
+npm install --save-dev sequelize-cli
